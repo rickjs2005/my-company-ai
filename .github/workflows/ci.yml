@@ -39,7 +39,19 @@ jobs:
           }
       - name: Type check
         run: pnpm typecheck
-      - name: Tests (fake providers and local fixtures)
-        run: pnpm test
       - name: Build
         run: pnpm build
+      - name: Use canonical temporary test directory
+        shell: pwsh
+        run: |
+          # GitHub's default TEMP can use an 8.3 DOS alias (RUNNER~1),
+          # which the application's intentional junction guard rejects.
+          # Keep the guard and use a real path for isolated test fixtures.
+          $testTemp = Join-Path $env:RUNNER_TEMP 'my-company-ai-tests'
+          New-Item -ItemType Directory -Path $testTemp -Force | Out-Null
+          $canonical = node -e "process.stdout.write(require('node:fs').realpathSync(process.argv[1]))" $testTemp
+          if ($LASTEXITCODE -ne 0 -or -not $canonical) { throw 'Could not resolve test directory.' }
+          Add-Content -Path $env:GITHUB_ENV -Value "TEMP=$canonical" -Encoding utf8
+          Add-Content -Path $env:GITHUB_ENV -Value "TMP=$canonical" -Encoding utf8
+      - name: Tests (fake providers and local fixtures)
+        run: pnpm test
