@@ -1,0 +1,45 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      # The opt-in test uses a real subscription; CI must not run it.
+      MILWEB_HQ_REAL_CLI: '0'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@10.33.4
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Optional media tools
+        shell: pwsh
+        run: |
+          if ((Get-Command ffmpeg -ErrorAction SilentlyContinue) -and (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            ffmpeg -version
+            ffprobe -version
+          } else {
+            Write-Host 'FFmpeg unavailable; FFmpeg-dependent tests will skip.'
+          }
+      - name: Type check
+        run: pnpm typecheck
+      - name: Tests (fake providers and local fixtures)
+        run: pnpm test
+      - name: Build
+        run: pnpm build
