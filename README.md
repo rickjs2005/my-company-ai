@@ -38,7 +38,7 @@ Nothing is published to a social network unless you click to publish it.
 |---|---|
 | Windows 11 | The launcher (`start-hq.cmd`) and "start with Windows" are Windows-only. Other systems are not supported yet. |
 | Node.js 24 or newer | `node -v` |
-| pnpm 10 | `npm install -g pnpm` |
+| pnpm 10.33.4 | `npm install -g pnpm@10.33.4` (the version pinned in `package.json`) |
 | Claude Code, installed and logged in | `claude auth status`. The app uses your Claude subscription through Claude Code. It removes `ANTHROPIC_API_KEY` from the agents' environment so usage stays on the subscription. |
 | Optional: Codex CLI, logged in | Only for ChatGPT as a meeting participant. Without it, meetings run with Claude alone. |
 | Optional: video tooling | Video analysis and rendering use FFmpeg, yt-dlp, a Remotion project and a separate video skill (`milweb-video-studio`) that is **not** in this repository. Without them, video tasks say what is missing. |
@@ -52,10 +52,14 @@ Code, in `skills/my-company-ai`), and the **optional dependencies** listed above
 
 ```powershell
 git clone https://github.com/rickjs2005/my-company-ai.git
-xcopy /E /I my-company-ai\skills\my-company-ai "%USERPROFILE%\.claude\skills\my-company-ai"
+if ($LASTEXITCODE -ne 0) { throw 'Could not clone the repository.' }
+$skillTarget = Join-Path $env:USERPROFILE '.claude\skills\my-company-ai'
+if (Test-Path $skillTarget) { throw 'Skill already installed. Compare the versions before updating.' }
+New-Item -ItemType Directory -Force (Split-Path $skillTarget) | Out-Null
+Copy-Item -Recurse '.\my-company-ai\skills\my-company-ai' $skillTarget
 ```
 
-Then, in Claude Code, run `/my-company-ai` or ask "install My Company AI". The skill checks the requirements, installs
+Open a new Claude Code session and run `/my-company-ai` or ask "install My Company AI". The skill checks the requirements, installs
 the dependencies, builds the interface and opens the app.
 
 ### By hand
@@ -63,13 +67,15 @@ the dependencies, builds the interface and opens the app.
 ```powershell
 git clone https://github.com/rickjs2005/my-company-ai.git
 cd my-company-ai
-pnpm install
+pnpm install --frozen-lockfile
+if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
 pnpm build
-start-hq.cmd
+if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+.\start-hq.cmd
 ```
 
-`start-hq.cmd` starts the service in the background on port 4777 and opens your browser. If the port is taken, run
-`set MILWEB_HQ_PORT=4790` first.
+`start-hq.cmd` starts the service in the background on port 4777 and opens your browser. If the port is taken, set
+`$env:MILWEB_HQ_PORT = "4790"` in PowerShell before running `.\start-hq.cmd`.
 
 ## Choose your company name
 
@@ -145,8 +151,8 @@ analysis and rendering, meetings with ChatGPT through Codex, and "start with Win
 
 ```powershell
 cd my-company-ai
-git pull
-pnpm install
+git pull --ff-only
+pnpm install --frozen-lockfile
 pnpm build
 ```
 
@@ -177,9 +183,9 @@ Internal identifiers keep the project's original name on purpose, so existing in
 |---|---|
 | "Node.js não encontrado" / "pnpm não encontrado" | Install it and open a new terminal. |
 | Blank page | Run `pnpm build` (the `web/dist` folder is missing). |
-| The service does not answer | Read `%LOCALAPPDATA%\MilWebHQ\logs\server.log`, or run `start-hq.cmd --janela` to see the output in a window. |
-| "Abra pelo atalho" (open from the shortcut) | The page was opened without its access token. Run `start-hq.cmd` again. |
-| Port 4777 in use by another program | `set MILWEB_HQ_PORT=4790`, then `start-hq.cmd`. |
+| The service does not answer | Read `%LOCALAPPDATA%\MilWebHQ\logs\server.log`, or run `.\start-hq.cmd --janela` to see the output in a window. |
+| "Abra pelo atalho" (open from the shortcut) | The page was opened without its access token. Run `.\start-hq.cmd` again. |
+| Port 4777 in use by another program | `$env:MILWEB_HQ_PORT = "4790"`, then `.\start-hq.cmd`. |
 | Claude Code logged out | `claude auth login`, then "Testar conexão" in Ajustes → Conexões. |
 | Tasks stay queued | Check Ajustes → Conexões: a provider without login, a usage limit, or "pause new tasks". |
 | The name screen says it could not save | The service is not reachable. Check that it is running and try again; nothing is stored only in the browser. |
@@ -191,6 +197,8 @@ Internal identifiers keep the project's original name on purpose, so existing in
   kept in a Windows DPAPI vault, outside the database, backups and logs.
 - Claude Code permissions apply as usual: each permission request is shown and waits for your decision.
 
+For a suspected vulnerability, see [SECURITY.md](SECURITY.md). Do not attach real credentials or local data to a public issue.
+
 ## Roadmap
 
 - More rooms and departments beyond social media. The other rooms visible in the company overview are early and are not
@@ -200,7 +208,10 @@ Internal identifiers keep the project's original name on purpose, so existing in
 
 ## Development
 
+From the repository root, using Windows, Node.js 24 and the pinned pnpm:
+
 ```powershell
+pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm test
 pnpm build
@@ -209,6 +220,15 @@ pnpm build
 Layout: `packages/claude-bridge` (drives the real Claude Code process), `packages/protocol` (contract between service
 and interface), `server` (local service, SQLite, queue, meetings, content pipeline), `web` (React + Vite interface),
 `content-kit` (the team's working instructions), `skills/my-company-ai` (install skill).
+
+The [Windows CI workflow](.github/workflows/ci.yml) runs the same checks without a real Claude Code or Codex login.
+FFmpeg-dependent tests run if FFmpeg is available; the real Claude Code integration test is opt-in.
+CI does not verify real social network publishing, paid services or every Windows 11 desktop interaction.
+
+## Contributing
+
+Bug reports, documentation improvements and focused pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for the contribution process, test commands and how to safely share reproducible examples.
 
 ## License and authorship
 

@@ -15,11 +15,11 @@ Empresa virtual que dirige o **Claude Code real** instalado neste computador. Ca
 
 Pelo Claude Code, com a skill deste repositório:
 
-1. Copie a pasta `skills/my-company-ai` para `~/.claude/skills/`.
+1. Siga os [comandos PowerShell do README principal](../README.md#with-claude-code-recommended) para copiar a pasta `skills/my-company-ai` sem sobrescrever uma versão existente.
 2. No Claude Code, peça "instale o My Company AI" ou use `/my-company-ai` (o comando antigo `/milweb-hq` continua
    funcionando por enquanto e aponta para o novo).
 
-Na mão: clone o repositório, rode `pnpm install` e `pnpm build`, e abra com `start-hq.cmd` (Windows).
+Na mão: clone o repositório, rode `pnpm install --frozen-lockfile` e `pnpm build`, e abra com `.\start-hq.cmd` no PowerShell (Windows).
 
 Dependências opcionais que **não** vêm neste repositório: a skill de vídeo `milweb-video-studio` (a HQ mostra "não instalada" e segue sem ela) e o Codex CLI para o ChatGPT nas reuniões.
 
@@ -30,7 +30,7 @@ Você (o "Chefe" nos textos da HQ) tem um avatar na cena: anda pelo escritório,
 
 ## Requisitos
 
-- Windows 11, Node.js 24, pnpm 10.
+- Windows 11, Node.js 24, pnpm 10.33.4 (`npm install -g pnpm@10.33.4`).
 - Claude Code instalado e logado (`claude auth status`). Testado com a versão **2.1.314** e, na validação da v3, com a **2.1.316** nativa em `~/.local/bin/claude.exe`.
 - Sem `ANTHROPIC_API_KEY` no ambiente dos processos da HQ: o serviço remove a variável antes de iniciar o Claude Code, para a cobrança continuar na assinatura (claude.ai) e nunca cair na API.
 - Opcional, para o ChatGPT na sala de reunião: **Codex CLI** (`npm i -g @openai/codex`) logado na conta ChatGPT (`codex login` ou o botão "Entrar com ChatGPT" em Ajustes). Sem ele, o cartão do ChatGPT mostra o motivo e a reunião segue só com o Claude.
@@ -39,10 +39,10 @@ Você (o "Chefe" nos textos da HQ) tem um avatar na cena: anda pelo escritório,
 
 1. Dê dois cliques em `start-hq.cmd`. Na primeira vez ele instala as dependências e compila a interface.
 2. O lançador (`server/launch.mjs`) sobe o serviço **em segundo plano, sem janela**, espera ele responder em `http://127.0.0.1:4777` e abre o navegador com o token na URL (`#token=…`; o token sai da barra de endereço assim que a página carrega). A janela do atalho fecha sozinha e o serviço continua: fechar o navegador ou essa janela não para nada.
-3. Se a HQ **já estiver aberta**, o atalho não sobe um segundo serviço: só abre o navegador nela. Se a porta estiver ocupada por **outro programa**, o atalho mostra o motivo e para, sem encerrar processo nenhum; use outra porta com `set MILWEB_HQ_PORT=4790` antes de abrir.
+3. Se a HQ **já estiver aberta**, o atalho não sobe um segundo serviço: só abre o navegador nela. Se a porta estiver ocupada por **outro programa**, o atalho mostra o motivo e para, sem encerrar processo nenhum; use outra porta com `$env:MILWEB_HQ_PORT = "4790"` (PowerShell) antes de abrir.
 4. **Encerrar**: Ajustes → Conexões → **Encerrar HQ** (pede confirmação). Os processos fecham de forma ordenada, as conversas ficam **pausadas** e são retomadas depois (o Claude Code reabre o histórico com `--resume`). Uma reunião com turno em andamento fica **pausada** com o turno marcado como perdido; nada é reenviado sozinho.
 5. **Iniciar com o Windows** (Ajustes → Conexões): cria a tarefa agendada "MilWeb HQ" **no seu usuário**, no logon, sem administrador, chamando o mesmo lançador. Ela roda na sua sessão porque precisa dos logins do Claude Code e do Codex e das pastas dos projetos; um serviço de sistema não teria isso. Desmarcar remove a tarefa.
-6. Diagnóstico: `start-hq.cmd --janela` roda o serviço numa janela, como antes (fechar a janela encerra a HQ). A saída do serviço em segundo plano vai para `logs/service-console.log`, além do `logs/server.log` de sempre ("Abrir logs" no cartão do serviço).
+6. Diagnóstico: `.\start-hq.cmd --janela` roda o serviço numa janela, como antes (fechar a janela encerra a HQ). A saída do serviço em segundo plano vai para `logs/service-console.log`, além do `logs/server.log` de sempre ("Abrir logs" no cartão do serviço).
 
 Se o serviço cair com o navegador aberto, a cena fica esmaecida mostrando o **último estado conhecido** (com a hora do último retrato) e a página reconecta sozinha quando o serviço voltar, sem duplicar funcionários, tarefas nem falas de reunião.
 
@@ -242,7 +242,7 @@ A vista **Arquivos** mostra o disco real: as raízes são as pastas dos projetos
 
 Dados do usuário ficam em `%LOCALAPPDATA%\MilWebHQ`: `hq.sqlite` (banco), `backups/` (cópia `hq-v<N>-<data>.sqlite` feita antes de cada migração, via `VACUUM INTO`), `token`, `attachments/`, `logs/server.log` e `trash/`. Nada é gravado nas configurações do Claude Code (`~/.claude`) nem do Codex (`~/.codex`).
 
-Desenvolvimento: `set MILWEB_HQ_DEV=1` e `pnpm --filter @milweb-hq/server dev` numa janela, `pnpm --filter @milweb-hq/web dev` noutra (Vite em `127.0.0.1:5173`, com proxy do WebSocket). Playgrounds com dados **de demonstração** (banner amarelo): `scene.html`, `panel.html` e `files.html`. Variáveis úteis: `MILWEB_HQ_PORT`, `MILWEB_HQ_DATA` (pasta de dados), `MILWEB_HQ_CLAUDE_PATH` e `MILWEB_HQ_CODEX_EXE` (executáveis alternativos).
+Desenvolvimento: `$env:MILWEB_HQ_DEV = "1"` (PowerShell) e `pnpm --filter @milweb-hq/server dev` numa janela, `pnpm --filter @milweb-hq/web dev` noutra (Vite em `127.0.0.1:5173`, com proxy do WebSocket). Playgrounds com dados **de demonstração** (banner amarelo): `scene.html`, `panel.html` e `files.html`. Variáveis úteis: `MILWEB_HQ_PORT`, `MILWEB_HQ_DATA` (pasta de dados), `MILWEB_HQ_CLAUDE_PATH` e `MILWEB_HQ_CODEX_EXE` (executáveis alternativos).
 
 ## Segurança
 

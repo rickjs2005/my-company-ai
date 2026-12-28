@@ -21,7 +21,7 @@ Repository: https://github.com/rickjs2005/my-company-ai
 Check these and say what is missing. Do not install anything on your own besides the project's dependencies.
 
 - Windows 11. The launcher `start-hq.cmd` and "start with Windows" are Windows-only.
-- Node.js 24 or newer (`node -v`) and pnpm 10 (`pnpm -v`; install with `npm install -g pnpm`).
+- Node.js 24 or newer (`node -v`) and pnpm 10.33.4 (`pnpm -v`; install with `npm install -g pnpm@10.33.4`).
 - Claude Code installed and logged in (`claude auth status`).
 - Optional: Codex CLI logged in, for ChatGPT as a meeting participant.
 
@@ -30,14 +30,14 @@ Check these and say what is missing. Do not install anything on your own besides
 1. Ask which folder the person wants (suggestion: `~/projects/my-company-ai`). If something already exists there, do
    not choose for them.
 2. `git clone https://github.com/rickjs2005/my-company-ai.git <folder>`. If the person already has the folder, use it.
-3. In the folder: `pnpm install`, then `pnpm build`.
+3. In the folder: `pnpm install --frozen-lockfile`, then `pnpm build`.
 4. If the person wants to check the install: `pnpm typecheck` and `pnpm test`. The tests use a fake Claude Code and do
    not spend the subscription.
 
 ## Open
 
-- Double-click `start-hq.cmd`, or run it from a terminal. It starts the service in the background on port 4777 and
-  opens the browser. If the port is taken, run `set MILWEB_HQ_PORT=4790` first.
+- Double-click `start-hq.cmd`, or run `.\start-hq.cmd` from PowerShell. It starts the service in the background on port 4777 and
+  opens the browser. If the port is taken, run `$env:MILWEB_HQ_PORT = "4790"` in PowerShell first.
 - Data lives in `%LOCALAPPDATA%\MilWebHQ` (database, logs, backups, credential vault). The folder keeps the project's
   original name for compatibility. Never read, copy or show the `token` file or the vault contents.
 - To stop it: Ajustes → Conexões → Encerrar HQ. Do not kill the process while tasks are running unless the person asks.
@@ -78,7 +78,7 @@ After editing, run `pnpm typecheck`, `pnpm test` and `pnpm build`.
 
 ## Update
 
-Close the app (Ajustes → Conexões → Encerrar HQ), then in the folder: `git pull`, `pnpm install`, `pnpm build`, and open
+Close the app (Ajustes → Conexões → Encerrar HQ), then in the folder: `git pull --ff-only`, `pnpm install --frozen-lockfile`, `pnpm build`, and open
 it again with `start-hq.cmd`. The service backs up the database to `%LOCALAPPDATA%\MilWebHQ\backups` before any
 migration. An older clone named `milweb-hq` keeps working; point it at the new address with
 `git remote set-url origin https://github.com/rickjs2005/my-company-ai.git`.
@@ -99,7 +99,7 @@ migration. An older clone named `milweb-hq` keeps working; point it at the new a
 
 - "Node.js não encontrado" or "pnpm não encontrado": install it and open a new terminal.
 - Blank page: `pnpm build` was not run (the `web/dist` folder is missing).
-- The service does not answer: read `%LOCALAPPDATA%\MilWebHQ\logs\server.log` and run `start-hq.cmd --janela` to see
+- The service does not answer: read `%LOCALAPPDATA%\MilWebHQ\logs\server.log` and run `.\start-hq.cmd --janela` to see
   the output.
 - "Abra pelo atalho": the page was opened without its access token. Run `start-hq.cmd` again.
 - Claude Code logged out: `claude auth login`, then "Testar conexão" in Ajustes → Conexões.
