@@ -1,5 +1,9 @@
 # My Company AI
 
+[![Windows CI](https://github.com/rickjs2005/my-company-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rickjs2005/my-company-ai/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+[English](README.md) · [Comece em português](docs/QUICKSTART.pt-BR.md) · [Detailed reference (PT-BR)](docs/README.pt-BR.md)
+
 **Build your own AI-powered social media company on your PC.**
 
 My Company AI is a local app that turns Claude Code into a small social media company with a team of AI agents. You name
@@ -13,6 +17,10 @@ needs an internet connection and your own Claude Code login, and it is subject t
 > **Language.** The interface and the agents' working instructions are in Brazilian Portuguese today. This README, the
 > install skill and the troubleshooting guide are in English. An English interface is on the roadmap.
 > A detailed screen-by-screen reference in Portuguese is in [docs/README.pt-BR.md](docs/README.pt-BR.md).
+
+**Start here:** [Try the visual demo without an AI login](#try-the-demo-without-an-ai-login) · [Install on Windows](#install) · [Try your first task](#your-first-task) · [Contribute](#contributing).
+
+> Local application, remote AI models. Agents run with the permissions of your Windows user; this is not an agent sandbox.
 
 ## What it is
 
@@ -32,16 +40,40 @@ The current product is one department: a **social media company**. Inside it you
 
 Nothing is published to a social network unless you click to publish it.
 
+## Try the demo without an AI login
+
+The repository includes interactive development playgrounds with fictional data. They show the office and review panel
+without connecting Claude Code, Codex or a social network. They are not a running multi-agent session.
+
+From a fresh clone, with Git, Node.js 24 and pnpm 10.33.4 installed:
+
+```powershell
+git clone https://github.com/rickjs2005/my-company-ai.git
+cd my-company-ai
+pnpm install --frozen-lockfile
+pnpm dev:web
+```
+
+Open these pages locally, keeping the terminal running:
+
+- [Scene playground](http://127.0.0.1:5173/scene.html): office, employee states, avatar and camera controls.
+- [Panel playground](http://127.0.0.1:5173/panel.html): sample conversations, tasks and permission requests.
+- [Files playground](http://127.0.0.1:5173/files.html): sample file explorer.
+
+Each playground explicitly labels its data as simulated. Close the dev server with Ctrl+C when finished.
+For the real application, follow the installation below.
+
 ## Requirements
 
 | What | Notes |
 |---|---|
 | Windows 11 | The launcher (`start-hq.cmd`) and "start with Windows" are Windows-only. Other systems are not supported yet. |
+| Git | `git --version` (for cloning the repository) |
 | Node.js 24 or newer | `node -v` |
 | pnpm 10.33.4 | `npm install -g pnpm@10.33.4` (the version pinned in `package.json`) |
 | Claude Code, installed and logged in | `claude auth status`. The app uses your Claude subscription through Claude Code. It removes `ANTHROPIC_API_KEY` from the agents' environment so usage stays on the subscription. |
 | Optional: Codex CLI, logged in | Only for ChatGPT as a meeting participant. Without it, meetings run with Claude alone. |
-| Optional: video tooling | Video analysis and rendering use FFmpeg, yt-dlp, a Remotion project and a separate video skill (`milweb-video-studio`) that is **not** in this repository. Without them, video tasks say what is missing. |
+| Optional: video tooling | Video analysis and rendering use FFmpeg, yt-dlp, a Remotion project and a separate video skill ([`milweb-video-studio`](https://github.com/rickjs2005/milweb-video-studio)) that is **not** in this repository. Without them, video tasks say what is missing. |
 
 ## Install
 
@@ -66,6 +98,7 @@ the dependencies, builds the interface and opens the app.
 
 ```powershell
 git clone https://github.com/rickjs2005/my-company-ai.git
+if ($LASTEXITCODE -ne 0) { throw 'Could not clone the repository.' }
 cd my-company-ai
 pnpm install --frozen-lockfile
 if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
@@ -97,6 +130,18 @@ called?"). Type the name and press Enter or click **"Criar minha empresa"**.
    coordinator plans and distributes the work; you can also pick one agent directly.
 4. **Watch.** Each agent shows what it is really doing: thinking, writing a file, waiting for your permission, queued.
 
+Use a small, low-risk first request for your fictional team. For example, paste this into **O que vamos criar?**:
+
+```text
+Plan three LinkedIn post ideas for the fictional Aurora brand.
+Topic: practical tips for building a professional website.
+Use the existing team and give me a short draft plus a review checklist.
+Do not browse private files, generate paid media, or publish anything.
+```
+
+The app may use your Claude Code plan. Review permission requests before approving any operation.
+See more [first-task examples (EN/PT-BR)](docs/examples.md).
+
 ## Review the delivery
 
 Open **Mesa** (your desk). Each delivery has Open, Approve, Ask for changes and Versions. A piece only reaches your
@@ -113,9 +158,15 @@ your company's name. Today the team names are defined in code (`packages/protoco
 
 In the interface, the person who runs the company is called "Chefe" (boss): that is you.
 
-## What was verified for this release
+## Validation status
 
-Checked on Windows 11 with Claude Code 2.1.322, on an isolated data folder:
+The repository's automated [Windows CI](https://github.com/rickjs2005/my-company-ai/actions/workflows/ci.yml)
+checks installation, types, build and mocked tests. A successful CI does not verify a live AI session, a desktop
+installation, optional media tools or external publishing.
+
+### Previous manual validation
+
+A previous implementation validation on Windows 11 with Claude Code 2.1.322, in an isolated data folder, reported:
 
 - `pnpm typecheck`, `pnpm test` and `pnpm build` pass. The tests use a fake Claude Code, so they do not spend your plan.
 - A new install shows the company name screen and saves a custom name.
@@ -127,7 +178,7 @@ Checked on Windows 11 with Claude Code 2.1.322, on an isolated data folder:
   name and the app name. The same is covered in the test suite with the fake Claude Code.
 - A fresh clone installs and builds with the commands in this README (`pnpm install`, `pnpm build`).
 
-Implemented and documented, but **not re-verified for this release**: publishing text to Threads and LinkedIn through
+Implemented and documented, but **not re-verified in that manual validation**: publishing text to Threads and LinkedIn through
 their official APIs (requires your own developer app in each network and an HTTPS return page you control), video
 analysis and rendering, meetings with ChatGPT through Codex, and "start with Windows".
 
@@ -227,7 +278,7 @@ CI does not verify real social network publishing, paid services or every Window
 
 ## Contributing
 
-Bug reports, documentation improvements and focused pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
+Bug reports, documentation improvements and focused pull requests are welcome. [Open an issue](https://github.com/rickjs2005/my-company-ai/issues/new/choose) for non-sensitive feedback. See [CONTRIBUTING.md](CONTRIBUTING.md)
 for the contribution process, test commands and how to safely share reproducible examples.
 
 ## License and authorship

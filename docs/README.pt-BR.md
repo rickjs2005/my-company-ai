@@ -1,5 +1,7 @@
 # My Company AI: referência detalhada (português)
 
+**Primeiro acesso?** Siga o [guia de início rápido em português](QUICKSTART.pt-BR.md) ou experimente as [tarefas de exemplo](examples.md).
+
 > A documentação principal está em inglês: [README.md](../README.md). Este arquivo é a referência detalhada de cada tela,
 > escrita em português ao longo do desenvolvimento (o aplicativo se chamava "MilWeb HQ"; nos textos, "HQ" é o aplicativo).
 > Alguns trechos descrevem etapas antigas. Quando houver diferença, vale o README principal.
