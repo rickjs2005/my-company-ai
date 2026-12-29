@@ -31,7 +31,7 @@ Never include your token, account credentials, AI conversations, browser profile
    ```powershell
    $env:MILWEB_HQ_DATA = Join-Path $env:TEMP ("my-company-ai-dev-" + [guid]::NewGuid())
    $env:MILWEB_HQ_PORT = "4790"
-   .\\start-hq.cmd --janela
+   .\start-hq.cmd --janela
    ```
 
    Check the first-run company-name screen and exit cleanly via **Ajustes → Conexões → Encerrar HQ**. Keep your real installation separate. Do not log into or publish to a real social account for a smoke test.
